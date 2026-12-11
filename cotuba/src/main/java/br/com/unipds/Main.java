@@ -1,5 +1,8 @@
 package br.com.unipds;
 
+import jakarta.enterprise.inject.se.SeContainer;
+import jakarta.enterprise.inject.se.SeContainerInitializer;
+
 public class Main {
 
     void main(String[] args) {
@@ -13,13 +16,13 @@ public class Main {
 
         boolean modoVerboso = true;
 
-        try {
+        try (SeContainer seContainer = SeContainerInitializer.newInstance().initialize()) {
             var leitorOpcoesCLI = new LeitorOpcoesCLI();
             ParametrosCotuba parametrosCotuba = leitorOpcoesCLI.ler(args);
 
             modoVerboso = parametrosCotuba.isModoVerboso();
 
-            CotubaService cotubaService = new CotubaService();
+            var cotubaService = seContainer.select(CotubaService.class).get();
             cotubaService.executar(parametrosCotuba);
 
             System.out.println("Arquivo gerado com sucesso: " + parametrosCotuba.getArquivoDeSaida());
